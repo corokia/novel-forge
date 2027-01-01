@@ -1,0 +1,225 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* ============ NovelForge 浅色主题（温暖、安静、纸质阅读感） ============ */
+
+:root {
+  /* 全局配色 */
+  --background: #f7f6f2;
+  --foreground: #37352f;
+  --card: #fbfaf6;
+  --card-foreground: #37352f;
+  --popover: #fffdf8;
+  --popover-foreground: #37352f;
+  --primary: #8b795e;
+  --primary-foreground: #ffffff;
+  --secondary: #f0efea;
+  --secondary-foreground: #37352f;
+  --muted: #ecebe4;
+  --muted-foreground: #89877f;
+  --accent: #e9e4d9;
+  --accent-foreground: #4a463c;
+  --editor: #fffdf8;
+  --sidebar: #f0efea;
+  --sidebar-foreground: #37352f;
+  --destructive: #a35148;
+  --destructive-foreground: #fdfbf7;
+  --success: #5e8b6a;
+  --warning: #b0803c;
+  --border: #e7e5de;
+  --input: #f5f3ee;
+  --ring: #8b795e;
+  --radius: 0.375rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-editor: var(--editor);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+
+  --font-sans:
+    'Segoe UI', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei',
+    'Noto Sans SC', 'Source Han Sans SC', sans-serif;
+  --font-serif: Georgia, 'Times New Roman', 'Songti SC', 'SimSun', serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 14px;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  /* 桌面端滚动条：细、暖灰、安静 */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #d8d5cb;
+    border-radius: 5px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #c6c2b5;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/* ============ TipTap 正文编辑画布 ============ */
+
+.nf-editor-content {
+  min-height: 52vh;
+  outline: none;
+  color: var(--foreground);
+  word-break: break-word;
+  caret-color: var(--primary);
+}
+
+.nf-editor-content > * + * {
+  margin-top: 0.72em;
+}
+
+.nf-editor-content p {
+  margin: 0;
+  text-indent: 2em;
+}
+
+.nf-editor-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--muted-foreground);
+  opacity: 0.72;
+  pointer-events: none;
+  text-indent: 0;
+  font-style: italic;
+}
+
+.nf-editor-content h1,
+.nf-editor-content h2,
+.nf-editor-content h3 {
+  font-weight: 700;
+  line-height: 1.45;
+  text-indent: 0;
+  margin-top: 1.15em;
+  margin-bottom: 0.35em;
+}
+
+.nf-editor-content h1 {
+  font-size: 1.55em;
+}
+
+.nf-editor-content h2 {
+  font-size: 1.3em;
+}
+
+.nf-editor-content h3 {
+  font-size: 1.12em;
+}
+
+.nf-editor-content ul,
+.nf-editor-content ol {
+  padding-left: 1.7em;
+}
+
+.nf-editor-content ul {
+  list-style: disc;
+}
+
+.nf-editor-content ol {
+  list-style: decimal;
+}
+
+.nf-editor-content li {
+  margin: 0.2em 0;
+}
+
+.nf-editor-content li p {
+  text-indent: 0;
+}
+
+.nf-editor-content blockquote {
+  border-left: 3px solid var(--primary);
+  padding-left: 1em;
+  color: var(--muted-foreground);
+  font-style: italic;
+  text-indent: 0;
+}
+
+.nf-editor-content blockquote p {
+  text-indent: 0;
+}
+
+.nf-editor-content hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.6em auto;
+  width: 40%;
+}
+
+.nf-editor-content strong {
+  font-weight: 700;
+}
+
+.nf-editor-content em {
+  font-style: italic;
+}
+
+.nf-editor-content s {
+  text-decoration: line-through;
+}
+
+.nf-editor-content code {
+  border-radius: 3px;
+  background: var(--muted);
+  padding: 0.1em 0.35em;
+  font-size: 0.9em;
+}
