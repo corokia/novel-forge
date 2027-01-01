@@ -187,6 +187,15 @@ npm run start
 5. 工作区存在用户未提交改动时，不得覆盖、回退或顺手格式化这些改动；只修改任务相关文件。
 6. 默认分支为 `main`；提交信息必须符合第 2 节的正则与全部约束。
 
-## 9. 冲突处理
+## 9. 仓库授权与防滥用规则
+
+1. 本仓库为 **source-available、保留所有权利（All rights reserved）** 的专有项目，授权条款以根目录 `LICENSE` 为准。禁止删除、弱化或改写版权与授权声明；禁止擅自添加 MIT、Apache-2.0、GPL 等开放许可。
+2. 禁止引入无许可证、许可证不兼容或来源不明的代码、字体、图标、图片、模型与其他素材；新增依赖前必须确认其许可证允许在当前分发方式下使用。
+3. GitHub 仓库所有者只有用户本人（`corokia`）。未经用户明确批准，禁止邀请/移除 collaborator、修改成员权限、添加 deploy key、PAT、GitHub App、webhook、organization secret、release、tag，禁止修改仓库名称、可见性、归档/转移/删除、默认分支、保护规则或 Actions 权限/secrets。
+4. 禁止创建会执行不受信任 PR 代码或向 fork 暴露密钥的 workflow（例如 `pull_request_target` 配合 secrets、在评论事件中执行带写权限的脚本）。若用户要求新增 CI，工作流必须显式声明最小权限（默认 `permissions: contents: read`），第三方 action 必须固定到完整 commit SHA。
+5. 禁止将 token、cookie、邮箱、个人路径、真实创作数据、数据库、备份、私有截图或未公开漏洞细节写入仓库、issue、PR、Actions 日志或公开回复。
+6. 发现安全漏洞时不得在公开 issue 中披露利用细节；应提示使用 GitHub Security 页面的 private vulnerability reporting，并避免造成实际损害。
+
+## 10. 冲突处理
 
 若用户的具体指令与本文件冲突，以用户当次明确指令为准，并在最终回复中说明偏离了哪条约定；不得默默违反规则。需要长期调整约定时，先修改本文件并使用 `docs(repo): ...` 提交。
