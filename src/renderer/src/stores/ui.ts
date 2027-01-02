@@ -1,12 +1,7 @@
 import { create } from 'zustand'
 
 export type WorkspaceSection =
-  | 'overview'
-  | 'settings'
-  | 'characters'
-  | 'relationships'
-  | 'events'
-  | 'volumes'
+  'overview' | 'settings' | 'characters' | 'relationships' | 'events' | 'volumes'
 
 export type SelectionTarget =
   | { type: 'setting'; id: number }
@@ -25,6 +20,8 @@ interface UiState {
   searchOpen: boolean
   dataDialogOpen: boolean
   settingsOpen: boolean
+  /** Editor focus mode: dim paragraphs other than the active one. */
+  editorFocusMode: boolean
 
   toggleRightPanel: () => void
   setRightPanelOpen: (open: boolean) => void
@@ -37,6 +34,7 @@ interface UiState {
   setSearchOpen: (open: boolean) => void
   setDataDialogOpen: (open: boolean) => void
   setSettingsOpen: (open: boolean) => void
+  setEditorFocusMode: (enabled: boolean) => void
   resetWorkspace: () => void
 }
 
@@ -48,18 +46,19 @@ export const useUiStore = create<UiState>()((set) => ({
   searchOpen: false,
   dataDialogOpen: false,
   settingsOpen: false,
+  editorFocusMode: false,
 
   toggleRightPanel: () => set((state) => ({ rightPanelOpen: !state.rightPanelOpen })),
   setRightPanelOpen: (open) => set({ rightPanelOpen: open }),
   setNav: (nav) => set({ nav, selection: null, pendingCreate: null }),
   focus: (nav, selection) => set({ nav, selection, pendingCreate: null }),
   select: (selection) => set({ selection }),
-  requestCreate: (section) =>
-    set({ nav: section, pendingCreate: section, selection: null }),
+  requestCreate: (section) => set({ nav: section, pendingCreate: section, selection: null }),
   clearCreateRequest: () => set({ pendingCreate: null }),
   setSearchOpen: (open) => set({ searchOpen: open }),
   setDataDialogOpen: (open) => set({ dataDialogOpen: open }),
   setSettingsOpen: (open) => set({ settingsOpen: open }),
+  setEditorFocusMode: (enabled) => set({ editorFocusMode: enabled }),
   resetWorkspace: () =>
     set({ nav: 'overview', selection: null, pendingCreate: null, searchOpen: false }),
 }))

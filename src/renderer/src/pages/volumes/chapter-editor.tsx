@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { EditorContent, useEditor, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
-import { Placeholder } from '@tiptap/extensions'
+import { Focus, Placeholder } from '@tiptap/extensions'
 import {
   AlertCircle,
   Bold,
   Check,
+  Diamond,
+  Focus as FocusIcon,
   Heading1,
   Heading2,
   Heading3,
@@ -17,15 +19,24 @@ import {
   Minus,
   Quote,
   Redo2,
+  RemoveFormatting,
   Save,
   Strikethrough,
+  Underline,
   Undo2,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { unwrap } from '@/lib/ipc.ts'
-import { cn, countHtmlWords, formatDateTime, formatWordCount, getErrorMessage } from '@/lib/utils.ts'
+import {
+  cn,
+  countHtmlWords,
+  formatDateTime,
+  formatWordCount,
+  getErrorMessage,
+} from '@/lib/utils.ts'
 import { useNovelsStore } from '@/stores/novels.ts'
 import { usePreferencesStore } from '@/stores/preferences.ts'
+import { useUiStore } from '@/stores/ui.ts'
 import { useWorkspaceDataStore } from '@/stores/workspace-data.ts'
 import type { ChapterDto } from '@shared/ipc.ts'
 import { Button } from '@/components/ui/button.tsx'
@@ -58,22 +69,19 @@ export function ChapterEditor({ chapterId }: { chapterId: number }) {
 
   if (error) {
     return (
-      <EmptyState
-        icon={AlertCircle}
-        title="无法打开章节"
-        description={error}
-        className="h-full px-8"
-      />
-    )
-  }
-
-  if (!chapter) {
-    return (
-      <div className="flex h-full items-center justify-center text-muted-foreground">
-        <LoaderCircle className="size-5 animate-spin" />
+      <div className="nf-editor-desk flex h-full min-h-0 flex-col">
+        <div className="h-13 shrink-0 border-b border-border/80 bg-editor" />
+        <EmptyState
+          icon={AlertCircle}
+          title="无法打开章节"
+          description={error}
+          className="flex-1 px-8"
+        />
       </div>
     )
   }
+
+  if (!chapter) return <EditorSkeleton />
 
   return <EditorCanvas key={chapter.id} chapter={chapter} onSummaryChange={patchChapter} />
 }
@@ -92,6 +100,9 @@ function EditorCanvas({
   const novelId = useNovelsStore((s) => s.currentNovelId)!
   const preferences = usePreferencesStore((s) => s.preferences)
   const { editorFontFamily, editorFontSize, autosaveDelayMs } = preferences
+  const volumes = useWorkspaceDataStore((s) => s.volumes)
+  const focusMode = useUiStore((s) => s.editorFocusMode)
+  const setFocusMode = useUiStore((s) => s.setEditorFocusMode)
 
   const [liveWordCount, setLiveWordCount] = useState(chapter.wordCount)
   const [status, setStatus] = useState<SaveStatus>('saved')
@@ -99,7 +110,10 @@ function EditorCanvas({
   const [dirtyToken, setDirtyToken] = useState(0)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [revisionBusy, setRevisionBusy] = useState(false)
+  const [titleScrolledAway, setTitleScrolledAway] = useState(false)
 
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const sheetTitleRef = useRef<HTMLHeadingElement>(null)
   const latestHtmlRef = useRef(chapter.content)
   const savedHtmlRef = useRef(chapter.content)
   const savingRef = useRef(false)
@@ -167,6 +181,8 @@ function EditorCanvas({
     extensions: [
       StarterKit,
       Placeholder.configure({ placeholder: '在这里写下本章正文……' }),
+      // Focus mode relies on has-focus on the top-level block node.
+      Focus.configure({ mode: 'shallowest' }),
     ],
     content: chapter.content,
     shouldRerenderOnTransaction: true,
@@ -207,6 +223,22 @@ function EditorCanvas({
       void flushRef.current(true)
     }
   }, [])
+
+  /** Show a compact chapter title in the top bar once the sheet title leaves the viewport. */
+  function handleScroll() {
+    const scroller = scrollRef.current
+    const title = sheetTitleRef.current
+    if (!scroller || !title) return
+    const away = title.getBoundingClientRect().bottom < scroller.getBoundingClientRect().top + 8
+    setTitleScrolledAway((prev) => (prev === away ? prev : away))
+  }
+
+  function toggleFocusMode() {
+    const next = !focusMode
+    setFocusMode(next)
+    // Fading requires editor focus only when enabling the mode.
+    if (next && editor && !editor.isFocused) editor.commands.focus()
+  }
 
   async function handleSaveRevision() {
     setRevisionBusy(true)
@@ -253,45 +285,63 @@ function EditorCanvas({
     }
   }
 
+  const volumeTitle = volumes.find((v) => v.id === chapter.volumeId)?.title ?? null
+  // Scale the sheet title with body font size so large body text stays balanced.
+  const titleSize = Math.round(Math.max(25, editorFontSize * 1.45))
+
   const statusView: ReactNode =
     status === 'saving' ? (
-      <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+      <StatusPill className="bg-muted text-muted-foreground">
         <LoaderCircle className="size-3.5 animate-spin" />
         正在保存…
-      </span>
+      </StatusPill>
     ) : status === 'dirty' ? (
-      <span className="inline-flex items-center gap-1.5 text-warning">
-        <span className="size-1.5 rounded-full bg-warning" />
+      <StatusPill className="bg-warning/10 text-warning">
+        <span className="size-1.5 animate-pulse rounded-full bg-warning" />
         等待自动保存…
-      </span>
+      </StatusPill>
     ) : status === 'error' ? (
       <button
         type="button"
         onClick={() => void flushRef.current(false)}
-        className="inline-flex items-center gap-1.5 text-destructive hover:underline"
+        className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-destructive/10 px-2.5 text-xs text-destructive transition-colors hover:bg-destructive/15"
       >
         <AlertCircle className="size-3.5" />
         保存失败，点击重试
       </button>
     ) : (
-      <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+      <StatusPill className="bg-muted/70 text-muted-foreground">
         <Check className="size-3.5 text-success" />
         已保存于 {timeFormatter.format(new Date(lastSavedAt))}
-      </span>
+      </StatusPill>
     )
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-editor">
-      {/* 编辑器头部 */}
-      <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border bg-background/60 px-7 py-3.5">
-        <div className="min-w-0">
-          <h2 className="truncate font-serif text-lg font-semibold leading-snug">{chapter.title}</h2>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            {statusView}
-            <span>创建于 {formatDateTime(chapter.createdAt)}</span>
-          </div>
+    // Container queries cannot target the container element itself, so @container stays on the wrapper.
+    <div className="@container flex h-full min-h-0 flex-col">
+      {/* Keep one-row mode wide enough to leave room for the compact title next to the toolbar. */}
+      <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border/80 bg-editor px-5 py-2 @min-[960px]:h-13 @min-[960px]:flex-nowrap @min-[960px]:py-0">
+        <div className="flex min-w-0 flex-1 items-center">
+          {titleScrolledAway ? (
+            <h2 className="truncate font-serif text-[15px] font-semibold" title={chapter.title}>
+              {chapter.title}
+            </h2>
+          ) : null}
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <Toolbar
+          editor={editor}
+          className="order-last basis-full justify-center @min-[960px]:order-none @min-[960px]:shrink-0 @min-[960px]:basis-auto"
+        />
+        <div className="flex flex-1 items-center justify-end gap-1.5">
+          <ToolbarButton
+            title={focusMode ? '关闭专注模式' : '开启专注模式：淡化当前段落以外的正文'}
+            active={focusMode}
+            disabled={!editor}
+            onClick={toggleFocusMode}
+          >
+            <FocusIcon className="size-4" strokeWidth={1.75} />
+          </ToolbarButton>
+          <span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
           <Button
             variant="outline"
             size="sm"
@@ -299,11 +349,15 @@ function EditorCanvas({
             disabled={revisionBusy}
             title="把当前正文保存为一个可恢复的历史版本"
           >
-            {revisionBusy ? <LoaderCircle className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
+            {revisionBusy ? (
+              <LoaderCircle className="size-3.5 animate-spin" />
+            ) : (
+              <Save className="size-3.5" />
+            )}
             保存版本
           </Button>
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
             onClick={() => void handleOpenHistory()}
             title="查看并恢复历史版本"
@@ -312,33 +366,67 @@ function EditorCanvas({
             历史版本
           </Button>
         </div>
-      </div>
+      </header>
 
-      {/* 富文本工具栏 */}
-      <Toolbar editor={editor} />
+      {/* Paper sheet on the desk */}
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        className="nf-editor-desk @container flex min-h-0 flex-1 flex-col overflow-y-auto px-8 pt-5 pb-5 @max-[640px]:px-4"
+      >
+        <article className="mx-auto flex w-full max-w-[800px] flex-1 flex-col rounded-xl border border-black/6 bg-editor shadow-[0_1px_2px_rgba(55,53,47,0.04),0_18px_40px_-24px_rgba(55,53,47,0.3)]">
+          <header className="px-16 pt-12 text-center select-none @max-[640px]:px-10">
+            <p className="text-xs tracking-[0.22em] text-primary/80">{volumeTitle ?? '未分卷'}</p>
+            <h2
+              ref={sheetTitleRef}
+              className="mt-3 font-serif leading-snug font-semibold tracking-[0.06em] text-foreground"
+              style={{ fontSize: titleSize }}
+            >
+              {chapter.title}
+            </h2>
+            <p className="mt-3 text-xs text-muted-foreground">
+              创建于 {formatDateTime(chapter.createdAt)}
+            </p>
+            <div
+              aria-hidden
+              className="mt-6 flex items-center justify-center gap-3 text-primary/50"
+            >
+              <span className="h-px w-16 bg-linear-to-r from-transparent to-current" />
+              <Diamond className="size-2 fill-current" />
+              <span className="h-px w-16 bg-linear-to-l from-transparent to-current" />
+            </div>
+          </header>
 
-      {/* 正文画布 */}
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-3xl px-8 py-8">
           <div
             className={cn(
-              'min-h-[52vh]',
+              'flex min-h-0 flex-1 flex-col px-16 pt-9 pb-16 @max-[640px]:px-10',
               editorFontFamily === 'serif' ? 'font-serif' : 'font-sans',
             )}
-            style={{ fontSize: `${editorFontSize}px`, lineHeight: 1.95 }}
+            style={{ fontSize: editorFontSize, lineHeight: 1.9 }}
           >
-            <EditorContent editor={editor} />
+            <EditorContent
+              editor={editor}
+              className={cn('flex min-h-0 flex-1 flex-col', focusMode && 'nf-editor--focus')}
+            />
           </div>
-        </div>
+        </article>
       </div>
 
-      {/* 底部状态栏 */}
-      <div className="flex shrink-0 items-center justify-between border-t border-border bg-background/60 px-7 py-2 text-xs text-muted-foreground">
-        <span>正文 {formatWordCount(liveWordCount)} 字</span>
-        <span>
-          自动保存已开启（停顿 {(autosaveDelayMs / 1000).toFixed(1)} 秒后保存）· 每 10 分钟自动留存一个历史版本
+      {/* Status bar: word count and save state on the left, autosave details on the right */}
+      <footer className="flex h-8 shrink-0 items-center justify-between gap-4 border-t border-border/80 bg-editor px-5 text-xs text-muted-foreground">
+        <div className="flex shrink-0 items-center gap-2.5">
+          <span className="tabular-nums">
+            正文{' '}
+            <span className="font-medium text-foreground/80">{formatWordCount(liveWordCount)}</span>{' '}
+            字
+          </span>
+          {statusView}
+        </div>
+        <span className="truncate">
+          自动保存已开启（停顿 {(autosaveDelayMs / 1000).toFixed(1)} 秒后保存）· 每 10
+          分钟自动留存一个历史版本
         </span>
-      </div>
+      </footer>
 
       <RevisionHistoryDialog
         open={historyOpen}
@@ -348,6 +436,39 @@ function EditorCanvas({
         entityTitle={chapter.title}
         onRestored={handleRestored}
       />
+    </div>
+  )
+}
+
+function StatusPill({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs tabular-nums',
+        className,
+      )}
+    >
+      {children}
+    </span>
+  )
+}
+
+/** Loading placeholder matching the final sheet and responsive header heights. */
+function EditorSkeleton() {
+  return (
+    <div className="@container flex h-full min-h-0 flex-col">
+      <div className="h-[79px] shrink-0 border-b border-border/80 bg-editor @min-[960px]:h-13" />
+      <div className="nf-editor-desk @container flex min-h-0 flex-1 flex-col px-4 pt-5 pb-5 @min-[641px]:px-8">
+        <div className="mx-auto flex w-full max-w-[800px] flex-1 flex-col rounded-xl border border-black/6 bg-editor px-10 pt-12 @min-[641px]:px-16">
+          <div className="mx-auto h-3 w-16 animate-pulse rounded-full bg-muted" />
+          <div className="mx-auto mt-4 h-8 w-56 animate-pulse rounded bg-muted" />
+          <div className="mt-12 space-y-3">
+            <div className="h-4 w-full animate-pulse rounded bg-muted" />
+            <div className="h-4 w-5/6 animate-pulse rounded bg-muted" />
+          </div>
+        </div>
+      </div>
+      <div className="h-8 shrink-0 border-t border-border/80 bg-editor" />
     </div>
   )
 }
@@ -369,14 +490,16 @@ function ToolbarButton({
     <button
       type="button"
       title={title}
+      aria-label={title}
+      aria-pressed={active}
       disabled={disabled}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={cn(
-        'flex size-7 items-center justify-center rounded-md transition-colors disabled:pointer-events-none disabled:opacity-35',
+        'flex size-7 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30',
         active
-          ? 'bg-accent text-accent-foreground'
-          : 'text-muted-foreground hover:bg-accent/70 hover:text-foreground',
+          ? 'bg-primary/12 text-primary'
+          : 'text-muted-foreground hover:bg-foreground/6 hover:text-foreground',
       )}
     >
       {children}
@@ -384,98 +507,122 @@ function ToolbarButton({
   )
 }
 
-function Toolbar({ editor }: { editor: Editor }) {
+function ToolbarDivider() {
+  return <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-border" />
+}
+
+function Toolbar({ editor, className }: { editor: Editor | null; className?: string }) {
   if (!editor) return null
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-0.5 border-b border-border bg-background/40 px-6 py-1.5">
+    <div
+      role="toolbar"
+      aria-label="正文格式"
+      className={cn('flex min-w-0 items-center gap-0.5', className)}
+    >
       <ToolbarButton
         title="加粗 (Ctrl+B)"
         active={editor.isActive('bold')}
         onClick={() => editor.chain().focus().toggleBold().run()}
       >
-        <Bold className="size-4" />
+        <Bold className="size-4" strokeWidth={1.75} />
       </ToolbarButton>
       <ToolbarButton
         title="斜体 (Ctrl+I)"
         active={editor.isActive('italic')}
         onClick={() => editor.chain().focus().toggleItalic().run()}
       >
-        <Italic className="size-4" />
+        <Italic className="size-4" strokeWidth={1.75} />
+      </ToolbarButton>
+      <ToolbarButton
+        title="下划线 (Ctrl+U)"
+        active={editor.isActive('underline')}
+        onClick={() => editor.chain().focus().toggleUnderline().run()}
+      >
+        <Underline className="size-4" strokeWidth={1.75} />
       </ToolbarButton>
       <ToolbarButton
         title="删除线"
         active={editor.isActive('strike')}
         onClick={() => editor.chain().focus().toggleStrike().run()}
       >
-        <Strikethrough className="size-4" />
+        <Strikethrough className="size-4" strokeWidth={1.75} />
       </ToolbarButton>
 
-      <span className="mx-1 h-4 w-px bg-border" />
+      <ToolbarDivider />
 
       <ToolbarButton
         title="一级标题"
         active={editor.isActive('heading', { level: 1 })}
         onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
       >
-        <Heading1 className="size-4" />
+        <Heading1 className="size-4" strokeWidth={1.75} />
       </ToolbarButton>
       <ToolbarButton
         title="二级标题"
         active={editor.isActive('heading', { level: 2 })}
         onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
       >
-        <Heading2 className="size-4" />
+        <Heading2 className="size-4" strokeWidth={1.75} />
       </ToolbarButton>
       <ToolbarButton
         title="三级标题"
         active={editor.isActive('heading', { level: 3 })}
         onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
       >
-        <Heading3 className="size-4" />
+        <Heading3 className="size-4" strokeWidth={1.75} />
       </ToolbarButton>
 
-      <span className="mx-1 h-4 w-px bg-border" />
+      <ToolbarDivider />
 
       <ToolbarButton
         title="无序列表"
         active={editor.isActive('bulletList')}
         onClick={() => editor.chain().focus().toggleBulletList().run()}
       >
-        <ListIcon className="size-4" />
+        <ListIcon className="size-4" strokeWidth={1.75} />
       </ToolbarButton>
       <ToolbarButton
         title="有序列表"
         active={editor.isActive('orderedList')}
         onClick={() => editor.chain().focus().toggleOrderedList().run()}
       >
-        <ListOrdered className="size-4" />
+        <ListOrdered className="size-4" strokeWidth={1.75} />
       </ToolbarButton>
       <ToolbarButton
         title="引用"
         active={editor.isActive('blockquote')}
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
       >
-        <Quote className="size-4" />
+        <Quote className="size-4" strokeWidth={1.75} />
       </ToolbarButton>
-      <ToolbarButton title="分割线" onClick={() => editor.chain().focus().setHorizontalRule().run()}>
-        <Minus className="size-4" />
+      <ToolbarButton
+        title="分割线"
+        onClick={() => editor.chain().focus().setHorizontalRule().run()}
+      >
+        <Minus className="size-4" strokeWidth={1.75} />
       </ToolbarButton>
 
-      <span className="mx-1 h-4 w-px bg-border" />
+      <ToolbarDivider />
 
       <ToolbarButton
         title="撤销 (Ctrl+Z)"
         disabled={!editor.can().chain().focus().undo().run()}
         onClick={() => editor.chain().focus().undo().run()}
       >
-        <Undo2 className="size-4" />
+        <Undo2 className="size-4" strokeWidth={1.75} />
       </ToolbarButton>
       <ToolbarButton
         title="重做 (Ctrl+Shift+Z)"
         disabled={!editor.can().chain().focus().redo().run()}
         onClick={() => editor.chain().focus().redo().run()}
       >
-        <Redo2 className="size-4" />
+        <Redo2 className="size-4" strokeWidth={1.75} />
+      </ToolbarButton>
+      <ToolbarButton
+        title="清除文字格式"
+        onClick={() => editor.chain().focus().unsetAllMarks().run()}
+      >
+        <RemoveFormatting className="size-4" strokeWidth={1.75} />
       </ToolbarButton>
     </div>
   )

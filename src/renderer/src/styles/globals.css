@@ -20,6 +20,7 @@
   --accent: #e9e4d9;
   --accent-foreground: #4a463c;
   --editor: #fffdf8;
+  --editor-desk: #f2f0e9;
   --sidebar: #f0efea;
   --sidebar-foreground: #37352f;
   --destructive: #a35148;
@@ -48,6 +49,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-editor: var(--editor);
+  --color-editor-desk: var(--editor-desk);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-destructive: var(--destructive);
@@ -65,7 +67,10 @@
   --font-sans:
     'Segoe UI', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei',
     'Noto Sans SC', 'Source Han Sans SC', sans-serif;
-  --font-serif: Georgia, 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  /* Prefer CJK serif fonts before Latin fonts so dashes, ellipses, and quotes use fullwidth glyphs. */
+  --font-serif:
+    'Source Han Serif SC', '思源宋体', 'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', 'SimSun',
+    Georgia, 'Times New Roman', serif;
 }
 
 @layer base {
@@ -80,7 +85,7 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background font-sans text-foreground antialiased;
     font-size: 14px;
   }
 
@@ -115,21 +120,47 @@
 
 /* ============ TipTap 正文编辑画布 ============ */
 
+/* Slightly darker desk surface gives the centered paper sheet separation. */
+.nf-editor-desk {
+  background-color: var(--editor-desk);
+  background-image: linear-gradient(to bottom, rgb(255 253 248 / 0.5), transparent 140px);
+}
+
 .nf-editor-content {
+  /* Fill the sheet vertically so clicking the blank area focuses the editor body. */
+  flex: 1 0 auto;
   min-height: 52vh;
   outline: none;
   color: var(--foreground);
-  word-break: break-word;
+  word-break: normal;
+  overflow-wrap: break-word;
+  line-break: strict;
+  text-align: justify;
   caret-color: var(--primary);
 }
 
-.nf-editor-content > * + * {
-  margin-top: 0.72em;
+.nf-editor-content ::selection {
+  background: color-mix(in srgb, var(--primary) 24%, transparent);
+  color: inherit;
 }
 
+.nf-editor-content > * {
+  transition: opacity 0.25s ease;
+}
+
+/* Dim non-active top-level blocks only while the editor has focus. */
+.nf-editor--focus .nf-editor-content:focus-within > :not(.has-focus) {
+  opacity: 0.28;
+}
+
+/* Chinese body paragraphs use first-line indent with a small extra gap between paragraphs. */
 .nf-editor-content p {
   margin: 0;
   text-indent: 2em;
+}
+
+.nf-editor-content p + p {
+  margin-top: 0.6em;
 }
 
 .nf-editor-content p.is-editor-empty:first-child::before {
@@ -137,10 +168,8 @@
   float: left;
   height: 0;
   color: var(--muted-foreground);
-  opacity: 0.72;
+  opacity: 0.7;
   pointer-events: none;
-  text-indent: 0;
-  font-style: italic;
 }
 
 .nf-editor-content h1,
@@ -149,8 +178,14 @@
   font-weight: 700;
   line-height: 1.45;
   text-indent: 0;
-  margin-top: 1.15em;
-  margin-bottom: 0.35em;
+  text-align: start;
+  margin: 1.3em 0 0.4em;
+}
+
+.nf-editor-content > h1:first-child,
+.nf-editor-content > h2:first-child,
+.nf-editor-content > h3:first-child {
+  margin-top: 0;
 }
 
 .nf-editor-content h1 {
@@ -167,6 +202,7 @@
 
 .nf-editor-content ul,
 .nf-editor-content ol {
+  margin: 0;
   padding-left: 1.7em;
 }
 
@@ -186,11 +222,12 @@
   text-indent: 0;
 }
 
+/* Avoid synthetic italic slant for long Chinese quotes; use border and tone instead. */
 .nf-editor-content blockquote {
-  border-left: 3px solid var(--primary);
-  padding-left: 1em;
-  color: var(--muted-foreground);
-  font-style: italic;
+  margin: 0;
+  border-left: 2px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  padding: 0.15em 0 0.15em 1.1em;
+  color: color-mix(in srgb, var(--foreground) 76%, transparent);
   text-indent: 0;
 }
 
@@ -200,9 +237,16 @@
 
 .nf-editor-content hr {
   border: none;
-  border-top: 1px solid var(--border);
-  margin: 1.6em auto;
-  width: 40%;
+  height: 1px;
+  margin: 2.2em auto;
+  width: 36%;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--border) 22%,
+    var(--border) 78%,
+    transparent
+  );
 }
 
 .nf-editor-content strong {
@@ -217,9 +261,47 @@
   text-decoration: line-through;
 }
 
+.nf-editor-content u {
+  text-decoration-color: color-mix(in srgb, var(--foreground) 45%, transparent);
+  text-underline-offset: 0.18em;
+}
+
+.nf-editor-content a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .nf-editor-content code {
   border-radius: 3px;
   background: var(--muted);
   padding: 0.1em 0.35em;
   font-size: 0.9em;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, 'Microsoft YaHei', monospace;
+}
+
+.nf-editor-content pre {
+  margin: 0;
+  padding: 0.85em 1em;
+  border-radius: 6px;
+  background: var(--muted);
+  font-size: 0.88em;
+  line-height: 1.6;
+  text-align: left;
+  text-indent: 0;
+  overflow-x: auto;
+}
+
+.nf-editor-content pre code {
+  border-radius: 0;
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Selection outline for node selections such as horizontal rules (ProseMirror base CSS is not imported). */
+.nf-editor-content .ProseMirror-selectednode {
+  outline: 2px solid color-mix(in srgb, var(--primary) 50%, transparent);
+  outline-offset: 4px;
+  border-radius: 2px;
 }
