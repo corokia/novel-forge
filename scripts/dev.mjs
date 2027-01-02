@@ -31,11 +31,18 @@ function copyMigrations() {
   fs.cpSync(migrationsSrc, path.join(distMain, 'migrations'), { recursive: true })
 }
 
-/** 定位可执行文件形式的 electron.exe，避免 shell 包装导致无法可靠终止进程。 */
+/** Locate a local Electron executable first, then fall back to NF_ELECTRON_PATH or global installs. */
 function findElectronExe() {
   if (process.env.NF_ELECTRON_PATH && fs.existsSync(process.env.NF_ELECTRON_PATH)) {
     return process.env.NF_ELECTRON_PATH
   }
+  const localDist = path.join(projectRoot, 'node_modules', 'electron', 'dist')
+  const localExe =
+    process.platform === 'darwin'
+      ? path.join(localDist, 'Electron.app/Contents/MacOS/Electron')
+      : path.join(localDist, process.platform === 'win32' ? 'electron.exe' : 'electron')
+  if (fs.existsSync(localExe)) return localExe
+
   const npmGlobal = path.join(
     process.env.APPDATA || '',
     'npm/node_modules/electron/dist/electron.exe',

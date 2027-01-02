@@ -150,7 +150,7 @@ function DataManagementInner() {
             包含书库、世界设定、人物、关系、事件、全部卷章正文与历史版本、软件设置。
           </div>
           {info ? (
-            <div className="mt-1 truncate text-10px text-muted-foreground/80" title={info.dataDir}>
+            <div className="mt-1 truncate text-[10px] text-muted-foreground/80" title={info.dataDir}>
               数据目录：{info.dataDir}
             </div>
           ) : null}

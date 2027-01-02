@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react'
-import { LoaderCircle, RotateCcw, Settings, Type } from 'lucide-react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { ExternalLink, LoaderCircle, RotateCcw, Settings, Type } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn, getErrorMessage } from '@/lib/utils.ts'
 import { useUiStore } from '@/stores/ui.ts'
@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog.tsx'
-import { Button } from '@/components/ui/button.tsx'
+import { Button, buttonVariants } from '@/components/ui/button.tsx'
 import { Label } from '@/components/ui/label.tsx'
 import {
   Select,
@@ -53,10 +53,29 @@ function SettingsInner({ onClose }: { onClose: () => void }) {
   const [fontSize, setFontSize] = useState(preferences.editorFontSize)
   const [autosaveDelayMs, setAutosaveDelayMs] = useState(preferences.autosaveDelayMs)
   const [saving, setSaving] = useState(false)
+  const [version, setVersion] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    window.api.meta
+      .info()
+      .then((res) => {
+        if (!cancelled && res.ok) setVersion(res.data.version)
+      })
+      .catch(() => {
+        // Version display is informational only; never block settings editing.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const delayOptions = DELAY_OPTIONS.some((item) => item.value === autosaveDelayMs)
     ? DELAY_OPTIONS
-    : [{ value: autosaveDelayMs, label: `${(autosaveDelayMs / 1000).toFixed(1)} 秒` }, ...DELAY_OPTIONS]
+    : [
+        { value: autosaveDelayMs, label: `${(autosaveDelayMs / 1000).toFixed(1)} 秒` },
+        ...DELAY_OPTIONS,
+      ]
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -137,7 +156,9 @@ function SettingsInner({ onClose }: { onClose: () => void }) {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="editor-font-size">正文字号</Label>
-            <span className="font-serif text-sm font-semibold tabular-nums text-primary">{fontSize} px</span>
+            <span className="font-serif text-sm font-semibold text-primary tabular-nums">
+              {fontSize} px
+            </span>
           </div>
           <input
             id="editor-font-size"
@@ -149,7 +170,7 @@ function SettingsInner({ onClose }: { onClose: () => void }) {
             onChange={(e) => setFontSize(Number(e.target.value))}
             className="w-full accent-[var(--primary)]"
           />
-          <div className="flex justify-between text-10px text-muted-foreground">
+          <div className="flex justify-between text-[10px] text-muted-foreground">
             <span>12 · 紧凑</span>
             <span>17 · 默认</span>
             <span>28 · 大字</span>
@@ -158,7 +179,10 @@ function SettingsInner({ onClose }: { onClose: () => void }) {
 
         <div className="space-y-1.5">
           <Label>自动保存延迟</Label>
-          <Select value={String(autosaveDelayMs)} onValueChange={(v) => setAutosaveDelayMs(Number(v))}>
+          <Select
+            value={String(autosaveDelayMs)}
+            onValueChange={(v) => setAutosaveDelayMs(Number(v))}
+          >
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -188,6 +212,29 @@ function SettingsInner({ onClose }: { onClose: () => void }) {
               雪落在永冬关的城墙上，像一封迟到了三百年的信。沈青梧握紧缰绳，听见风里有铁器相撞的声音。
             </p>
           </div>
+        </div>
+
+        <div className="space-y-2 rounded-md border border-border bg-muted/25 px-3 py-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-xs font-medium">
+              关于与更新
+              {version ? (
+                <span className="ml-2 font-normal text-muted-foreground">当前版本 v{version}</span>
+              ) : null}
+            </div>
+            <a
+              href="https://github.com/corokia/novel-forge/releases"
+              target="_blank"
+              rel="noreferrer"
+              className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+            >
+              <ExternalLink className="size-3.5" />
+              打开发布页检查更新
+            </a>
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            下载新版安装包后直接覆盖安装即可升级，书稿与设定数据会保留；升级前建议先在「数据管理」做一次备份。
+          </p>
         </div>
 
         <DialogFooter className="pt-1">

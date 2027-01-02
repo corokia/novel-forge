@@ -1,0 +1,53 @@
+appId: io.github.corokia.novelforge
+productName: NovelForge
+
+directories:
+  output: release
+
+asar: true
+
+# better-sqlite3 ships Node-API prebuilds for win-x64, mac-arm64 and mac-x64; avoid node-gyp rebuilds.
+npmRebuild: false
+
+files:
+  - dist/**
+  - package.json
+  - node_modules/better-sqlite3/**
+
+asarUnpack:
+  - node_modules/better-sqlite3/**
+
+extraResources:
+  - from: build/icon.png
+    to: icon.png
+
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+
+# Explicit GitHub feed so app-update.yml and latest*.yml never depend on local git remotes.
+publish:
+  provider: github
+  owner: corokia
+  repo: novel-forge
+
+win:
+  icon: build/icon.ico
+  target:
+    - nsis
+    - zip
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: NovelForge
+
+mac:
+  icon: build/icon.icns
+  target:
+    - dmg
+    - zip
+  category: public.app-category.productivity
+  identity: null
+  hardenedRuntime: false
+  gatekeeperAssess: false

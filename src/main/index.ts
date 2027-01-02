@@ -10,6 +10,11 @@ import { registerIpc } from './ipc/handlers.ts'
 const userDataDir = process.env.NF_DATA_DIR || path.join(app.getPath('appData'), 'NovelForge')
 app.setPath('userData', userDataDir)
 
+// Match electron-builder appId so Windows taskbar groups windows under the custom icon
+if (process.platform === 'win32') {
+  app.setAppUserModelId('io.github.corokia.novelforge')
+}
+
 // 远程调试（开发期验证用）：设置 NF_REMOTE_DEBUG=9222 可启用 CDP
 if (process.env.NF_REMOTE_DEBUG) {
   app.commandLine.appendSwitch('remote-debugging-port', process.env.NF_REMOTE_DEBUG)

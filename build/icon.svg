@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original NovelForge icon artwork created for this repository. All rights reserved. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="tileBg" x1="180" y1="120" x2="860" y2="920" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#28334F"/>
+      <stop offset="0.48" stop-color="#182136"/>
+      <stop offset="1" stop-color="#0D1220"/>
+    </linearGradient>
+    <radialGradient id="emberGlow" cx="540" cy="470" r="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF7A2F" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#FF6A24" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#FF6A24" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rimGrad" x1="160" y1="120" x2="880" y2="920" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFD166" stop-opacity="0.62"/>
+      <stop offset="0.38" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="0.75" stop-color="#3B4A70" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FF7A2F" stop-opacity="0.5"/>
+    </linearGradient>
+    <linearGradient id="flameGrad" x1="500" y1="650" x2="660" y2="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E84318"/>
+      <stop offset="0.34" stop-color="#FF7024"/>
+      <stop offset="0.7" stop-color="#FFB238"/>
+      <stop offset="1" stop-color="#FFE590"/>
+    </linearGradient>
+    <linearGradient id="flameGloss" x1="380" y1="300" x2="520" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF7D6" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#FFF7D6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pageLeft" x1="300" y1="640" x2="510" y2="748" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF9EE"/>
+      <stop offset="1" stop-color="#F2DAB9"/>
+    </linearGradient>
+    <linearGradient id="pageRight" x1="724" y1="640" x2="514" y2="748" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F5E5CC"/>
+      <stop offset="1" stop-color="#E4C296"/>
+    </linearGradient>
+    <linearGradient id="anvilRim" x1="280" y1="730" x2="744" y2="730" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E86322"/>
+      <stop offset="0.5" stop-color="#FFB347"/>
+      <stop offset="1" stop-color="#E86322"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle tile with generous macOS-friendly safe margins -->
+  <rect x="88" y="88" width="848" height="848" rx="196" ry="196" fill="url(#tileBg)"/>
+  <rect x="88" y="88" width="848" height="848" rx="196" ry="196" fill="url(#emberGlow)"/>
+  <!-- Subtle inner top sheen and crisp rim -->
+  <path d="M 284 102 L 740 102 A 182 182 0 0 1 922 284" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="10" stroke-linecap="round"/>
+  <rect x="91" y="91" width="842" height="842" rx="193" ry="193" fill="none" stroke="url(#rimGrad)" stroke-width="5"/>
+
+  <g transform="translate(512 508) scale(1.12) translate(-512 -508)">
+    <!-- Rising forge sparks -->
+    <path d="M 340 276 L 348 297 L 369 305 L 348 313 L 340 334 L 332 313 L 311 305 L 332 297 Z" fill="#FFD166"/>
+    <path d="M 294 388 L 305 402 L 294 416 L 283 402 Z" fill="#FF9B45"/>
+    <circle cx="384" cy="214" r="9" fill="#FFD166"/>
+
+    <!-- Quill-flame silhouette -->
+    <path d="M 512 644
+             C 410 606, 344 512, 352 422
+             C 360 346, 464 276, 654 208
+             C 688 292, 736 366, 716 462
+             C 698 550, 618 616, 512 644 Z" fill="url(#flameGrad)"/>
+
+    <!-- Soft inner sheen along the leading feather curve -->
+    <path d="M 376 432
+             C 380 372, 462 314, 602 254
+             C 492 330, 428 396, 420 486
+             C 398 472, 384 454, 376 432 Z" fill="url(#flameGloss)"/>
+
+    <!-- Fountain nib breather hole and slit -->
+    <circle cx="548" cy="462" r="21" fill="#141C2E"/>
+    <path d="M 547 482 L 512 644" stroke="#141C2E" stroke-width="15" stroke-linecap="round"/>
+
+    <!-- Molten ink drop bridging nib and page -->
+    <path d="M 512 656 C 518 664, 520 668, 520 671 A 8 8 0 1 1 504 671 C 504 668, 506 664, 512 656 Z" fill="#FFD166"/>
+
+    <!-- Glowing forge base / book cover rim -->
+    <path d="M 280 716 C 360 720, 446 738, 512 762 C 578 738, 664 720, 744 716"
+          fill="none" stroke="url(#anvilRim)" stroke-width="11" stroke-linecap="round"/>
+
+    <!-- Open book pages -->
+    <path d="M 290 638 C 364 641, 446 656, 512 680 L 512 748 C 446 724, 364 710, 290 706 Z" fill="url(#pageLeft)"/>
+    <path d="M 734 638 C 660 641, 578 656, 512 680 L 512 748 C 578 724, 660 710, 734 706 Z" fill="url(#pageRight)"/>
+
+    <!-- Subtle page-edge detail lines -->
+    <path d="M 308 668 C 374 672, 446 685, 496 703" fill="none" stroke="#D6B58C" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+    <path d="M 716 668 C 650 672, 578 685, 528 703" fill="none" stroke="#C6A079" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+    <path d="M 512 680 L 512 748" stroke="#B98D5E" stroke-width="4" opacity="0.55"/>
+  </g>
+</svg>

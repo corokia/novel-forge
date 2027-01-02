@@ -1,14 +1,21 @@
 import path from 'node:path'
-import { BrowserWindow, Menu, shell } from 'electron'
+import { app, BrowserWindow, Menu, shell } from 'electron'
 
 export interface MainWindowOptions {
   isDev: boolean
   devUrl?: string
 }
 
+function resolveIconPath(): string {
+  return app.isPackaged
+    ? path.join(process.resourcesPath, 'icon.png')
+    : path.join(app.getAppPath(), 'build', 'icon.png')
+}
+
 /** 创建主窗口。安全基线：contextIsolation 开启、nodeIntegration/sandbox 关闭。 */
 export function createMainWindow({ isDev, devUrl }: MainWindowOptions): BrowserWindow {
   Menu.setApplicationMenu(null)
+  const iconPath = resolveIconPath()
 
   const win = new BrowserWindow({
     width: 1280,
@@ -16,6 +23,7 @@ export function createMainWindow({ isDev, devUrl }: MainWindowOptions): BrowserW
     minWidth: 1024,
     minHeight: 680,
     title: 'NovelForge',
+    icon: iconPath,
     backgroundColor: '#F7F6F2',
     show: false,
     autoHideMenuBar: true,
@@ -28,6 +36,11 @@ export function createMainWindow({ isDev, devUrl }: MainWindowOptions): BrowserW
       spellcheck: false,
     },
   })
+
+  // macOS ignores BrowserWindow icon; unpackaged runs need an explicit Dock icon.
+  if (process.platform === 'darwin' && !app.isPackaged) {
+    app.dock?.setIcon(iconPath)
+  }
 
   win.once('ready-to-show', () => win.show())
 

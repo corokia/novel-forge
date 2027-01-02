@@ -171,7 +171,7 @@ export function EventsPage() {
                     <div className="text-sm font-medium text-foreground/90">
                       {ev.storyTime || '未标注时间'}
                     </div>
-                    <div className="mt-0.5 text-10px text-muted-foreground">
+                    <div className="mt-0.5 text-[10px] text-muted-foreground">
                       顺序值 {ev.timeOrder}
                     </div>
                   </div>

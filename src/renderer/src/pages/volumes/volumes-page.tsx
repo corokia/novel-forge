@@ -182,7 +182,7 @@ export function VolumesPage() {
           />
           <span className={cn('truncate', active && 'font-medium')}>{chapter.title}</span>
         </button>
-        <span className="shrink-0 text-10px text-muted-foreground tabular-nums">
+        <span className="shrink-0 text-[10px] text-muted-foreground tabular-nums">
           {chapter.wordCount > 0 ? formatWordCount(chapter.wordCount) : '—'}
         </span>
         <DropdownMenu>
@@ -323,7 +323,7 @@ export function VolumesPage() {
                         <BookOpen className="size-3.5 shrink-0 text-primary/80" />
                         <span className="truncate text-sm font-medium">{volume.title}</span>
                       </button>
-                      <span className="shrink-0 text-10px text-muted-foreground">
+                      <span className="shrink-0 text-[10px] text-muted-foreground">
                         {volumeChapters.length}章
                       </span>
                       <button
@@ -418,7 +418,7 @@ export function VolumesPage() {
               ) : null}
             </div>
 
-            <div className="border-t border-border px-3 py-2 text-10px text-muted-foreground">
+            <div className="border-t border-border px-3 py-2 text-[10px] text-muted-foreground">
               提示：点击分卷可查看本卷概览；悬停条目出现操作按钮
             </div>
           </aside>

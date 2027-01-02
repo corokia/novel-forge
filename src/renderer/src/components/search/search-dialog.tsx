@@ -229,7 +229,7 @@ function SearchInner({ onClose }: { onClose: () => void }) {
         )}
       </div>
 
-      <div className="flex items-center justify-between border-t border-border px-4 py-2 text-10px text-muted-foreground">
+      <div className="flex items-center justify-between border-t border-border px-4 py-2 text-[10px] text-muted-foreground">
         <span>↑ ↓ 选择 · Enter 打开 · Esc 关闭</span>
         <span>共 {freshResults.length} 条结果</span>
       </div>

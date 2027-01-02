@@ -25,7 +25,7 @@ export function RightPanel() {
   }
 
   return (
-    <aside className="flex w-280px shrink-0 flex-col border-l border-border bg-sidebar/60">
+    <aside className="flex w-[280px] shrink-0 flex-col border-l border-border bg-sidebar/60">
       <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
         <span className="text-xs font-medium tracking-wide text-muted-foreground">详情</span>
         <button

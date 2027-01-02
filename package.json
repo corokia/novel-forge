@@ -6,8 +6,8 @@
   "type": "module",
   "main": "dist/main/index.js",
   "private": true,
-  "license": "MIT",
-  "author": "NovelForge",
+  "license": "UNLICENSED",
+  "author": "corokia",
   "engines": {
     "node": ">=22"
   },
@@ -19,7 +19,8 @@
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"scripts/**/*.mjs\" \"*.{json,md}\"",
     "db:generate": "drizzle-kit generate",
-    "test:db": "node scripts/db-smoke.mjs"
+    "test:db": "node scripts/db-smoke.mjs",
+    "package": "npm run build && electron-builder --publish never"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",
@@ -51,11 +52,13 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "drizzle-kit": "^0.31.11",
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
-    "esbuild": "^0.28.2",
     "globals": "^17.15.1",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",

@@ -43,7 +43,7 @@ export function WorkspaceSidebar({ active, onNavigate }: WorkspaceSidebarProps) 
   const setSettingsOpen = useUiStore((s) => s.setSettingsOpen)
 
   return (
-    <aside className="flex w-220px shrink-0 flex-col border-r border-border bg-sidebar">
+    <aside className="flex w-[220px] shrink-0 flex-col border-r border-border bg-sidebar">
       {/* 品牌区 */}
       <div className="flex items-center gap-2 px-4 pt-4 pb-2">
         <div className="flex size-8 items-center justify-center rounded-md bg-accent">
@@ -51,7 +51,7 @@ export function WorkspaceSidebar({ active, onNavigate }: WorkspaceSidebarProps) 
         </div>
         <div className="leading-tight">
           <div className="text-sm font-semibold tracking-wide">NovelForge</div>
-          <div className="text-10px text-muted-foreground">小说创作工作台</div>
+          <div className="text-[10px] text-muted-foreground">小说创作工作台</div>
         </div>
       </div>
 
@@ -69,7 +69,7 @@ export function WorkspaceSidebar({ active, onNavigate }: WorkspaceSidebarProps) 
             <span className="truncate text-sm font-medium">
               {currentNovel?.title ?? '未选择小说'}
             </span>
-            <Badge variant="default" className="shrink-0 text-10px">
+            <Badge variant="default" className="shrink-0 text-[10px]">
               {currentNovel ? NovelStatusLabels[currentNovel.status] : '—'}
             </Badge>
           </div>
