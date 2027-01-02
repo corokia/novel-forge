@@ -4,13 +4,23 @@ PROPRIETARY SOURCE-AVAILABLE LICENSE
 
 This repository and its contents, including source code, object code, documentation, text, graphics, designs, and other materials (collectively, the "Work"), are proprietary to the copyright holder and are made publicly available for viewing and evaluation only.
 
-No license or right of any kind is granted to you under any patent, copyright, trademark, trade secret, or other intellectual property right, except for the limited right to view the Work on the GitHub platform in accordance with GitHub's Terms of Service.
+Except for the limited rights expressly granted below, no license or right of any kind is granted to you under any patent, copyright, trademark, trade secret, or other intellectual property right, and the right to view the Work is limited to viewing it on the GitHub platform in accordance with GitHub's Terms of Service.
+
+PERSONAL NON-COMMERCIAL LICENSE
+
+An individual natural person may, for personal and non-commercial purposes only:
+
+1. download or make a local copy of the Work, including by cloning the repository;
+2. build and install the Work locally on their own devices; and
+3. use the locally built or officially distributed version to create, manage, store, or edit their own personal works.
+
+This personal license does not allow an individual or organization to use the Work for a commercial purpose, provide it as a hosted or managed service, grant access to it to third parties, or make the Work or derivative builds available to the public or to a group or organization. It does not grant a right to modify, publish, distribute, sublicense, sell, rent, lease, lend, or otherwise make available the Work or any portion or derivative of it. Official distributions may be used only under this personal license and may not be redistributed, repackaged, or offered for download.
 
 Without the prior express written permission of the copyright holder, you must not, in whole or in part:
 
-1. copy, reproduce, mirror, or download the Work, except for temporary technical copies automatically made by a web browser or by GitHub in the ordinary course of displaying the repository;
+1. copy, reproduce, mirror, or download the Work outside the personal non-commercial rights expressly granted above, except for temporary technical copies automatically made by a web browser or by GitHub in the ordinary course of displaying the repository;
 2. modify, adapt, translate, merge, publish, distribute, sublicense, sell, rent, lease, lend, or otherwise make the Work available to any third party;
-3. use the Work or any part of it in a product, service, application, website, or project, whether commercial or non-commercial;
+3. use the Work or any part of it outside the personal non-commercial rights expressly granted above in a product, service, application, website, or project, whether commercial or non-commercial;
 4. use the Work or any part of it to train, fine-tune, evaluate, or improve artificial intelligence or machine-learning models, or to generate derivative code or content;
 5. remove, obscure, or alter any copyright, license, or attribution notice;
 6. use the NovelForge name, logo, or other branding in a way that suggests endorsement, affiliation, or official status without prior written permission.
