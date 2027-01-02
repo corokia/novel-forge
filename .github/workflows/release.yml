@@ -43,7 +43,7 @@ jobs:
             platform: win
             arch: x64
             artifact: packages-win-x64
-          - runner: macos-15
+          - runner: macos-26
             platform: mac
             arch: arm64
             artifact: packages-mac-arm64
